@@ -1,64 +1,48 @@
-# SportSee
+# SportSee — API
 
-This repo contains all the source code to run the micro API for the sports analytics dashboard SportSee.
+API REST de **SportSee**, un tableau de bord sportif : profil, score du jour, activité
+quotidienne, durée moyenne des séances et performances de l'utilisateur.
 
-## 1. General information
+**En ligne : [api.sportsee.stephanebazze.fr](https://api.sportsee.stephanebazze.fr/user/12)**.
+Le front qui l'utilise : [sportsee.stephanebazze.fr](https://sportsee.stephanebazze.fr), code dans
+[zarakeye/SportSee_frontend](https://github.com/zarakeye/SportSee_frontend).
 
-To start this project, you are free to use Docker or not. In this documentation, we will see several methods to launch the project easily.
+## Contexte
 
-## 2. Project (**without Docker**)
+Cette API a été **fournie par OpenClassrooms** pour le projet SportSee de ma formation de
+développeur front-end. Elle sert des données de démonstration, écrites dans `app/data.js`, pour
+deux utilisateurs (identifiants 12 et 18). Mon travail de formation portait sur le front : les
+graphiques avec Recharts, et une couche de service qui met en forme les données de l'API.
 
-### 2.1 Prerequisites
+Ce que j'ai fait sur ce dépôt ensuite, pour le faire tourner en production sur mon serveur :
 
-- [NodeJS (**version 12.18**)](https://nodejs.org/en/) or higher (tested up to Node 20.0) 
-- [Yarn](https://yarnpkg.com/)
+- **la mise en conteneur** : image Node sans droits root, dépendances de production seulement ;
+- **une route de santé** (`/health`), pour la supervision ;
+- **le déploiement** derrière un reverse proxy Caddy, avec HTTPS, sur mon domaine.
 
-If you are working with several versions of NodeJS, we recommend you install [nvm](https://github.com/nvm-sh/nvm). This tool will allow you to easily manage your NodeJS versions.
+## Points d'accès
 
-### 2.2 Launching the project
+| Méthode | URL | Contenu |
+|---|---|---|
+| `GET` | `/user/:id` | Profil, score du jour, chiffres clés (calories, protéines, glucides, lipides) |
+| `GET` | `/user/:id/activity` | Activité quotidienne : poids et calories brûlées |
+| `GET` | `/user/:id/average-sessions` | Durée moyenne des séances, par jour de la semaine |
+| `GET` | `/user/:id/performance` | Performances par type d'effort (cardio, énergie, endurance…) |
+| `GET` | `/health` | Santé de l'API |
 
-- Fork the repository
-- Clone it on your computer.
-- The `yarn` command will allow you to install the dependencies.
-- The `yarn dev` command will allow you to run the micro API.
+Les données étant publiques et en lecture seule, l'API accepte les appels de toute origine
+(CORS ouvert).
 
+## Lancer le projet en local
 
-## 3. Project (**with Docker**)
+```bash
+yarn install
+yarn dev          # http://localhost:3000/user/12
+```
 
-### 2.1 Prerequisites
+Ou avec Docker :
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop)
-
-### 2.2 Starting the project
-
-- The `docker image build --no-cache -t micro-api .` command will allow you to build your image.
-- The `docker container run --name micro-api -p 3000:3000 -dt micro-api yarn` command will allow you to create your Docker container and run your image on port 3000.
-- The `docker container stop micro-api` command will allow you to stop your micro-api.
-- The `docker container rm micro-api` command will allow you to delete your micro-api container.
-
-### 2.3 Vscode and container remotes
-
-Finally, if you have VsCode, you can easily launch your project in a docker environment.
-
-You will need the [Remote Development extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack). Once you have this extension installed, just click on the `Reopen in Container` button.
-
-Once in the container, run the `yarn dev` command.
-
-## 4. Endpoints
-
-### 4.1 Possible endpoints
-
-This project includes four endpoints that you will be able to use: 
-
-- `http://localhost:3000/user/${userId}` - retrieves information from a user. This first endpoint includes the user id, user information (first name, last name and age), the current day's score (todayScore) and key data (calorie, macronutrient, etc.).
-- `http://localhost:3000/user/${userId}/activity` - retrieves a user's activity day by day with kilograms and calories.
-- `http://localhost:3000/user/${userId}/average-sessions` - retrieves the average sessions of a user per day. The week starts on Monday.
-- `http://localhost:3000/user/${userId}/performance` - retrieves a user's performance (energy, endurance, etc.).
-
-
-**Warning, currently only two users have been mocked. They have userId 12 and 18 respectively.**
-
-### 4.2 Examples of queries
-
-- `http://localhost:3000/user/12/performance` - Retrieves the performance of the user with id 12
-- `http://localhost:3000/user/18` - Retrieves user 18's main information.
+```bash
+docker build -t sportsee-backend .
+docker run -p 3000:3000 sportsee-backend
+```
