@@ -11,6 +11,7 @@ COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile --production && yarn cache clean
 
 COPY --chown=appuser:appgroup app ./app
+COPY --chown=appuser:appgroup seed ./seed
 
 USER appuser
 EXPOSE 3000

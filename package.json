@@ -11,11 +11,13 @@
   },
   "dependencies": {
     "cors": "^2.8.5",
+    "dotenv": "^16.4.0",
     "express": "^4.17.1",
-    "idx": "^2.5.6"
+    "mongoose": "^8.24.0"
   },
   "scripts": {
     "dev": "node_modules/.bin/nodemon app/index.js",
-    "start": "node app/index.js"
+    "start": "node app/index.js",
+    "seed": "node seed/seed.js"
   }
 }
